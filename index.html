@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprender a Escrever — Livro editável</title>
+
+<style>
+:root{--azul:#17365d;--azul2:#24558a;--dourado:#c69b3c;--fundo:#eef2f7;--texto:#263445}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);font-family:Arial,Helvetica,sans-serif;color:var(--texto);line-height:1.65}
+header{background:var(--azul);color:white;padding:18px 22px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+header h1{font-size:22px;margin:0}
+header p{margin:3px 0 0;color:#e4eaf2}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;max-width:1400px;margin:18px auto;padding:0 16px}
+nav,.toolbar,.paper{background:white;border-radius:12px;box-shadow:0 2px 12px #172b4510}
+nav{padding:16px;height:max-content;position:sticky;top:105px;max-height:calc(100vh - 125px);overflow:auto}
+nav h2{font-size:16px;color:var(--azul);margin:0 0 10px}
+nav button{display:block;width:100%;text-align:left;border:0;background:#f2f5f9;color:#263445;padding:10px 12px;margin:5px 0;border-radius:7px;cursor:pointer;font-size:14px}
+nav button.active,nav button:hover{background:#e3edf8;color:var(--azul);font-weight:bold;border-left:4px solid var(--dourado)}
+nav .controle-capitulo{margin-top:15px;padding-top:12px;border-top:1px solid #ddd}
+nav .controle-capitulo button{background:#e8eef5}
+nav .controle-capitulo .excluir{background:#fce8e8;color:#a51f1f}
+main{min-width:0}
+.toolbar{padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.toolbar button{border:1px solid #cbd5e1;background:white;padding:9px 12px;border-radius:7px;cursor:pointer;color:#24364b}
+.toolbar button.primary{background:var(--azul);color:white;border-color:var(--azul)}
+.toolbar button:hover{filter:brightness(.96)}
+.status{font-size:12px;color:#62748a;margin-left:auto}
+.paper{padding:clamp(22px,5vw,58px);min-height:700px}
+.paper h1{color:var(--azul);font-size:30px;line-height:1.25;margin:0 0 8px}
+.paper h2{color:var(--azul);font-size:22px;margin:28px 0 10px;border-bottom:2px solid #e8edf3;padding-bottom:6px}
+.paper h3{color:#31577e;font-size:18px;margin:22px 0 8px}
+.paper p{margin:9px 0}
+.paper li{margin:6px 0}
+.paper .subtitulo{color:#63758a;font-size:17px}
+.paper .destaque{background:#f5f8fc;border-left:4px solid var(--dourado);padding:14px 17px;margin:18px 0;border-radius:5px}
+.paper .principio{border:2px solid #d8e2ee;padding:18px;border-radius:9px;margin:18px 0}
+.paper .linha{border-bottom:1px solid #9aa8b8;height:30px;margin:4px 0}
+.paper [contenteditable="true"]{outline:none}
+.paper [contenteditable="true"]:focus{background:#fffdf4;box-shadow:0 0 0 2px #e6c56e}
+.cover{min-height:570px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.cover .marca{color:var(--dourado);font-weight:bold;letter-spacing:4px}
+.cover h1{font-size:42px;margin:20px 0}
+.cover .subtitulo{font-size:20px}
+.cover .rodape{margin-top:90px;color:#718096}
+.small{font-size:13px;color:#64748b}
+
+#printBook{display:none}
+
+@media(max-width:800px){
+ .app{grid-template-columns:1fr}
+ nav{position:relative;top:auto;max-height:400px}
+ .paper{padding:24px 18px}
+ .status{width:100%;margin-left:0}
+}
+
+@page{size:A4;margin:2cm}
+
+@media print{
+ body{background:white!important;color:#111!important;font-size:11pt}
+ header,.app{display:none!important}
+ #printBook{display:block!important;width:100%;color:#111;background:white}
+ #printBook .print-page{display:block;break-before:page;page-break-before:always}
+ #printBook .print-page:first-child{break-before:auto;page-break-before:auto}
+ #printBook .print-cover{
+  min-height:23cm;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  text-align:center;
+  break-after:page;
+  page-break-after:always
+ }
+ #printBook .paper{
+  box-shadow:none;
+  border-radius:0;
+  padding:0;
+  min-height:0;
+  background:white
+ }
+ #printBook h1{color:#17365d;font-size:25pt}
+ #printBook h2{color:#17365d;font-size:17pt;break-after:avoid}
+ #printBook h3{color:#31577e;font-size:13pt;break-after:avoid}
+ #printBook p,#printBook li{orphans:3;widows:3}
+ #printBook .linha{border-color:#777}
+ #printBook .destaque{background:#f5f8fc!important}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>APRENDER A ESCREVER</h1>
+<p>Português, interpretação e construção de redação</p>
+</header>
+
+<div class="app">
+<nav>
+<h2>SUMÁRIO DO LIVRO</h2>
+<div id="menu"></div>
+
+<div class="controle-capitulo">
+<p class="small"><b>GERENCIAR CAPÍTULOS</b></p>
+<button onclick="addChapter()">+ Adicionar capítulo</button>
+<button onclick="renameChapter()">Editar nome do capítulo</button>
+<button class="excluir" onclick="deleteChapter()">Excluir capítulo selecionado</button>
+<p class="small">Selecione um capítulo no sumário antes de editar o nome ou excluir.</p>
+</div>
+</nav>
+
+<main>
+<div class="toolbar">
+<button class="primary" onclick="printWholeBook()">Imprimir livro inteiro / salvar em PDF</button>
+<button onclick="addLines()">+ Linhas para escrever</button>
+<button onclick="formatText('bold')"><b>Negrito</b></button>
+<button onclick="formatText('italic')"><i>Itálico</i></button>
+<button onclick="saveNow()">Salvar agora</button>
+<button onclick="downloadBackup()">Baixar cópia do livro</button>
+<span class="status" id="status">Edição automática ativada</span>
+</div>
+
+<article class="paper" id="paper"></article>
+</main>
+</div>
+
+<div id="printBook"></div>
+
+<script>
+const initialChapters = [
+
+{title:"Capa",html:`<section class="cover"><div class="marca">LIVRO DE ESTUDOS</div><h1>APRENDER A ESCREVER</h1><p class="subtitulo">Português, interpretação e construção de redação</p><p>Um caminho para aprender a compreender, pensar, organizar ideias e escrever.</p><div class="rodape">Material de estudo e prática</div></section>`},
+
+{title:"Apresentação e método",html:`<h1>Apresentação</h1><p class="subtitulo">Aprender, compreender, pensar e escrever.</p><p>Este livro foi organizado para ajudar o estudante a desenvolver a leitura, a compreensão, o vocabulário e a escrita. A proposta não é decorar redações prontas. É aprender a pensar sobre um assunto, fazer perguntas, buscar informações, organizar ideias e escrever com as próprias palavras.</p><h2>Como vamos trabalhar no livro</h2><ol><li>Escolher os conteúdos.</li><li>Escrever as explicações.</li><li>Acrescentar exemplos e exercícios.</li><li>Revisar e corrigir português, conceitos e organização.</li><li>O estudante e o responsável analisam e aprovam as alterações.</li><li>Produzir a versão final para impressão.</li></ol><div class="destaque"><b>Livro em construção:</b> este material continuará editável. Poderemos acrescentar, retirar, corrigir e reorganizar capítulos antes de produzir a versão definitiva.</div><p><b>Regra de preservação:</b> não apagar, substituir ou modificar conteúdos já aprovados sem autorização. Toda alteração importante deve ser revisada antes de entrar na versão final.</p>`},
+
+{title:"Princípios de um bom texto",html:`<h1>Princípios de um bom texto</h1><p>Uma boa redação apresenta ideias compreensíveis, relacionadas ao tema e organizadas em uma sequência que ajude o leitor a acompanhar o pensamento de quem escreve.</p><div class="principio"><h2>Coerência</h2><p>As ideias precisam fazer sentido entre si e manter relação com o assunto. O texto não deve apresentar contradições sem explicação nem mudar de tema sem motivo.</p><h2>Coesão</h2><p>As frases e os parágrafos precisam estar conectados. Palavras de ligação, pronomes e expressões ajudam a mostrar a relação entre as ideias.</p><h2>Clareza</h2><p>O leitor precisa compreender a mensagem. Para isso, devemos escolher palavras adequadas, construir frases compreensíveis e explicar as ideias sem confusão.</p><h2>Organização</h2><p>As ideias precisam seguir uma sequência lógica. Cada parte deve cumprir uma função e preparar a compreensão da parte seguinte.</p></div><div class="destaque"><b>OBSERVAÇÃO FUNDAMENTAL:</b> coerência, coesão, clareza e organização não pertencem somente à introdução. Devem estar presentes no texto inteiro: na introdução, no desenvolvimento e na conclusão.</div><h2>Outros cuidados importantes</h2><ul><li><b>Unidade temática:</b> manter o texto ligado ao tema proposto.</li><li><b>Progressão de ideias:</b> acrescentar informações e desenvolver o pensamento.</li><li><b>Argumentação:</b> apresentar razões, explicações e exemplos que sustentem uma ideia.</li><li><b>Precisão:</b> escolher palavras que expressem corretamente o que se deseja dizer.</li><li><b>Revisão:</b> reler para encontrar problemas e melhorar o texto.</li></ul>`},
+
+{title:"Português e vocabulário",html:`<h1>Português e vocabulário</h1><p>Para escrever bem, precisamos compreender as palavras e saber como elas funcionam nas frases. O vocabulário aumenta por meio da leitura, da conversa, da pesquisa e do uso das palavras em diferentes contextos.</p><h2>O que estudar</h2><ul><li>Significado das palavras e expressões.</li><li>Sinônimos: palavras de sentido semelhante.</li><li>Antônimos: palavras de sentidos opostos.</li><li>Substantivos: palavras que nomeiam seres, objetos, lugares, sentimentos e ideias.</li><li>Verbos: palavras que indicam ações, estados ou fenômenos.</li><li>Adjetivos: palavras que caracterizam os substantivos.</li><li>Pronomes, artigos, preposições e conjunções.</li><li>Concordância, pontuação e ortografia.</li></ul><h2>Aprender uma palavra</h2><p>Ao encontrar uma palavra desconhecida, procure seu significado, observe como ela foi usada no texto e crie uma frase própria.</p><h3>Exercício</h3><p>Palavra estudada: ______________________________</p><p>Significado com minhas palavras:</p><div class="linha"></div><div class="linha"></div><p>Minha frase usando essa palavra:</p><div class="linha"></div><div class="linha"></div>`},
+
+{title:"Interpretação de texto",html:`<h1>Interpretação de texto</h1><p>Interpretar é compreender o que um texto comunica. Não basta localizar palavras: é preciso observar as informações, relacionar ideias e perceber o sentido do conjunto.</p><h2>Perguntas que ajudam</h2><ul><li>Qual é o assunto principal?</li><li>O que o texto está explicando?</li><li>Quem participa ou é mencionado?</li><li>Onde e quando acontece?</li><li>Qual problema ou situação aparece?</li><li>Quais causas e consequências são apresentadas?</li><li>Que informação está escrita diretamente?</li><li>O que podemos concluir a partir das pistas do texto?</li></ul><h2>Estratégia de leitura</h2><ol><li>Leia o texto inteiro com atenção.</li><li>Identifique o tema.</li><li>Marque palavras desconhecidas.</li><li>Volte ao trecho que ajuda a responder.</li><li>Responda com suas palavras, sem fugir da informação apresentada.</li><li>Confira se a resposta realmente atende à pergunta.</li></ol>`},
+
+{title:"Planejamento: antes de escrever",html:`<h1>Planejamento: antes de escrever</h1><p>Antes de começar uma redação, é útil pensar no tema e reunir informações. O planejamento evita que o texto fique sem direção.</p><h2>INÍCIO — De onde tudo começa?</h2><ul><li>Qual é o tema?</li><li>O que eu já sei sobre ele?</li><li>Como posso explicar o assunto?</li><li>Por que esse assunto é importante?</li></ul><h2>MEIO — O que acontece?</h2><ul><li>Como o assunto funciona?</li><li>Quais são suas características?</li><li>Quais são as causas e consequências?</li><li>Quais benefícios, dificuldades ou problemas existem?</li><li>Que exemplos ajudam a explicar?</li></ul><h2>FIM — Qual é o resultado?</h2><ul><li>O que podemos concluir?</li><li>Qual é a importância do tema?</li><li>O que podemos fazer?</li><li>Como podemos melhorar ou resolver os problemas?</li><li>O que podemos esperar do futuro?</li></ul><div class="destaque"><b>Atenção:</b> essas perguntas são ferramentas para pensar. Nem todas precisam aparecer literalmente na redação. Escolha as que ajudam a desenvolver o tema.</div>`},
+
+{title:"Introdução",html:`<h1>Introdução</h1><p>A introdução é a parte inicial do texto. Ela apresenta o assunto e prepara o leitor para compreender o que será desenvolvido.</p><h2>O que uma introdução pode fazer?</h2><ul><li>Apresentar o tema.</li><li>Contextualizar o assunto, oferecendo informações necessárias para situar o leitor.</li><li>Explicar um conceito importante.</li><li>Delimitar o foco, mostrando qual parte do tema será abordada.</li><li>Apresentar uma questão ou problema, quando isso fizer sentido.</li><li>Mostrar a importância do assunto.</li><li>Indicar o caminho que o texto seguirá.</li></ul><p>Esses recursos são possibilidades, não uma lista obrigatória. A introdução deve ser adequada ao tema, ao objetivo e ao tipo de texto.</p><h2>Exemplo de planejamento</h2><p>Tema: biodiesel.</p><p>Apresentação: o biodiesel é um combustível produzido a partir de fontes renováveis, como óleos vegetais e gorduras.</p><p>Direção do texto: explicar o que é, como é produzido, onde é utilizado e sua relação com o meio ambiente.</p><h2>Exercício</h2><p>Escreva uma apresentação do tema escolhido:</p><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
+
+{title:"Desenvolvimento",html:`<h1>Desenvolvimento</h1><p>O desenvolvimento é a parte em que o assunto é explicado com mais profundidade. É nele que o estudante apresenta informações, explica relações, desenvolve argumentos e utiliza exemplos.</p><h2>O que pode aparecer no desenvolvimento?</h2><ul><li>Definições e explicações.</li><li>Características e funcionamento.</li><li>Causas e consequências.</li><li>Benefícios e dificuldades.</li><li>Problemas e possíveis soluções.</li><li>Exemplos, comparações e dados confiáveis.</li><li>Argumentos que sustentem a ideia principal.</li></ul><h2>Como construir um parágrafo</h2><ol><li>Apresente a ideia principal do parágrafo.</li><li>Explique essa ideia.</li><li>Acrescente um exemplo, informação ou justificativa quando necessário.</li><li>Conecte o parágrafo ao assunto geral.</li></ol><div class="destaque"><b>Importante:</b> cada parágrafo deve acrescentar algo ao texto. Evite repetir a mesma ideia com palavras diferentes sem desenvolver a explicação.</div><h2>Exercício</h2><p>Escolha uma ideia sobre o tema e explique com suas palavras:</p><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
+
+{title:"Conclusão",html:`<h1>Conclusão</h1><p>A conclusão encerra o texto. Ela retoma o assunto e apresenta um fechamento coerente com o que foi explicado anteriormente.</p><h2>O que uma conclusão pode fazer?</h2><ul><li>Retomar a ideia central.</li><li>Resumir os pontos mais importantes sem repetir tudo.</li><li>Responder à questão apresentada no início.</li><li>Apresentar uma reflexão final.</li><li>Indicar soluções ou ações possíveis, quando forem adequadas ao tema.</li><li>Mostrar a importância do assunto.</li></ul><p>A conclusão não deve apresentar, sem preparação, um assunto completamente novo. Ela precisa nascer das ideias desenvolvidas no texto.</p><h2>Exercício</h2><p>O que você conclui sobre o tema estudado?</p><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
+
+{title:"Parágrafos e conectivos",html:`<h1>Parágrafos e conectivos</h1><p>O parágrafo organiza um conjunto de frases que desenvolvem uma ideia ou um aspecto do assunto. A mudança de parágrafo ajuda o leitor a perceber quando uma nova etapa do raciocínio começa.</p><h2>Conectivos e relações de sentido</h2><ul><li><b>Adição:</b> além disso, também, ainda.</li><li><b>Explicação:</b> porque, pois, já que.</li><li><b>Oposição:</b> porém, entretanto, no entanto.</li><li><b>Consequência:</b> por isso, portanto, assim.</li><li><b>Exemplo:</b> por exemplo, como, entre outros.</li><li><b>Tempo:</b> antes, depois, enquanto, posteriormente.</li><li><b>Conclusão:</b> em resumo, dessa forma, portanto.</li></ul><p>O conectivo deve expressar a relação correta entre as ideias. Não basta inserir palavras de ligação: é necessário que o sentido da frase esteja adequado.</p>`},
+
+{title:"Argumentação e tipos de texto",html:`<h1>Argumentação e tipos de texto</h1><h2>Argumentação</h2><p>Argumentar é apresentar razões para defender uma ideia ou um ponto de vista. Uma boa argumentação explica por que uma afirmação deve ser considerada e pode utilizar fatos, exemplos, comparações e informações confiáveis.</p><h2>Dissertação argumentativa</h2><p>É um tipo de texto em que o autor apresenta um tema, defende um ponto de vista e desenvolve argumentos para sustentá-lo. A organização costuma incluir introdução, desenvolvimento e conclusão.</p><h2>Outros tipos de texto</h2><ul><li><b>Narração:</b> conta acontecimentos, reais ou imaginários.</li><li><b>Descrição:</b> apresenta características de pessoas, lugares, objetos ou situações.</li><li><b>Exposição:</b> explica um assunto e apresenta informações.</li><li><b>Injunção:</b> orienta o leitor a realizar algo, como em regras e instruções.</li></ul><p>Um texto pode combinar diferentes formas, dependendo de seu objetivo.</p>`},
+
+{title:"Revisão e correção",html:`<h1>Revisão e correção</h1><p>Revisar é reler o texto com atenção para verificar se ele comunica bem as ideias e se está correto. A revisão não serve apenas para encontrar erros de escrita: também ajuda a melhorar o conteúdo.</p><h2>Etapas de revisão</h2><ol><li><b>Tema:</b> o texto responde ao assunto proposto?</li><li><b>Conteúdo:</b> as informações estão corretas e suficientes?</li><li><b>Coerência:</b> as ideias fazem sentido e não se contradizem?</li><li><b>Coesão:</b> frases e parágrafos estão bem conectados?</li><li><b>Clareza:</b> o leitor consegue compreender a mensagem?</li><li><b>Organização:</b> existe uma sequência lógica?</li><li><b>Parágrafos:</b> cada parágrafo desenvolve uma ideia?</li><li><b>Vocabulário:</b> as palavras são adequadas?</li><li><b>Ortografia e gramática:</b> há erros de escrita, pontuação ou concordância?</li><li><b>Versão final:</b> depois das correções, o texto continua expressando o que o autor quis dizer?</li></ol><div class="destaque"><b>Regra de edição do livro:</b> revisar e corrigir português, conceitos e organização; apresentar as alterações para aprovação antes de considerar o conteúdo definitivo.</div>`},
+
+{title:"Biodiesel — estudo de tema",html:`<h1>Biodiesel — estudo de tema</h1><p>O biodiesel será nosso tema prático para aprender a pesquisar, compreender conceitos, organizar informações e construir uma redação.</p><h2>Perguntas para compreender o assunto</h2><ol><li>O que é biodiesel?</li><li>O que é combustível?</li><li>O que significa renovável?</li><li>O que são vegetais?</li><li>O que são gorduras?</li><li>O que é petróleo?</li><li>Quando surgiu o biodiesel?</li><li>Por que ele foi desenvolvido?</li><li>Por que precisamos de combustíveis alternativos?</li><li>Onde o biodiesel é utilizado?</li><li>Qual é a relação entre biodiesel e meio ambiente?</li></ol><h2>Palavras importantes no contexto</h2><p><b>Combustível:</b> material ou substância que pode liberar energia, geralmente por meio de uma reação de combustão.</p><p><b>Renovável:</b> que pode ser reposto pela natureza ou por processos humanos em períodos compatíveis com seu uso, desde que haja manejo adequado.</p><p><b>Vegetais:</b> seres vivos do reino das plantas, como soja, milho, girassol e outras espécies.</p><p><b>Gorduras:</b> substâncias ricas em lipídios. Óleos vegetais e gorduras animais podem ser matérias-primas para produzir biodiesel.</p><p><b>Petróleo:</b> mistura natural de hidrocarbonetos encontrada em formações geológicas e utilizada para produzir combustíveis e outros produtos.</p><h2>Contexto histórico</h2><p>Em 1900, na Exposição Universal de Paris, um motor associado a Rudolf Diesel foi demonstrado funcionando com óleo vegetal. Isso é um marco histórico do uso de óleos vegetais em motores, mas não significa que o biodiesel moderno, como combustível produzido por processos industriais específicos, já existisse naquela forma. Seu desenvolvimento ocorreu posteriormente.</p><h2>Planejamento da redação</h2><p><b>Início:</b> apresentar o biodiesel e explicar os conceitos necessários.</p><p><b>Meio:</b> explicar sua produção, suas matérias-primas, aplicações, vantagens, limites e relação com o meio ambiente.</p><p><b>Fim:</b> retomar a importância do tema e apresentar uma conclusão coerente com o que foi desenvolvido.</p><h2>Minhas anotações</h2><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
+
+{title:"Caderno de exercícios e redações",html:`<h1>Caderno de exercícios e redações</h1><p>Use esta parte para registrar suas respostas, ideias e versões de redação. Cada atividade pode ser duplicada ou complementada com novas páginas.</p><h2>Ficha de produção</h2><p><b>Data:</b> ____ / ____ / ______</p><p><b>Nome:</b> __________________________________________</p><p><b>Tema:</b> ___________________________________________</p><h2>Planejamento</h2><p>O que já sei sobre o tema?</p><div class="linha"></div><div class="linha"></div><p>O que preciso pesquisar ou compreender melhor?</p><div class="linha"></div><div class="linha"></div><p>Quais ideias quero desenvolver?</p><div class="linha"></div><div class="linha"></div><h2>Minha redação</h2><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><h2>Autoavaliação</h2><ul><li>Apresentei o tema?</li><li>Expliquei as ideias?</li><li>Usei exemplos quando necessário?</li><li>Organizei os parágrafos?</li><li>Revisei coerência, coesão, clareza e organização no texto inteiro?</li><li>Corrigi ortografia e pontuação?</li></ul>`}
+];
+
+let chapters = loadBook();
+let current = 0;
+
+function loadBook(){
+ try{
+  const x=localStorage.getItem('aprenderEscreverLivro');
+  if(x){
+   const parsed=JSON.parse(x);
+   if(Array.isArray(parsed)&&parsed.length)return parsed;
+  }
+ }catch(e){}
+ return initialChapters.map(c=>({...c}));
+}
+
+function saveNow(){
+ const active=document.getElementById('content');
+ if(active&&chapters[current])chapters[current].html=active.innerHTML;
+ try{
+  localStorage.setItem('aprenderEscreverLivro',JSON.stringify(chapters));
+  document.getElementById('status').textContent='Salvo neste navegador';
+ }catch(e){
+  document.getElementById('status').textContent='Não foi possível salvar automaticamente';
+ }
+}
+
+let saveTimer;
+
+function queueSave(){
+ document.getElementById('status').textContent='Salvando...';
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(saveNow,350);
+}
+
+function renderMenu(){
+ const menu=document.getElementById('menu');
+ menu.innerHTML='';
+
+ chapters.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.textContent=(i+1)+'. '+c.title;
+  b.className=i===current?'active':'';
+  b.onclick=()=>{
+   saveNow();
+   current=i;
+   render();
+  };
+  menu.appendChild(b);
+ });
+}
+
+function render(){
+ renderMenu();
+ const p=document.getElementById('paper');
+ p.innerHTML='<div id="content" contenteditable="true" spellcheck="true"></div>';
+ document.getElementById('content').innerHTML=chapters[current].html;
+ document.getElementById('content').addEventListener('input',queueSave);
+ document.getElementById('status').textContent='Edite o texto diretamente na página';
+}
+
+function addChapter(){
+ saveNow();
+ const title=prompt('Digite o nome do novo capítulo:');
+ if(!title||!title.trim())return;
+
+ chapters.push({
+  title:title.trim(),
+  html:'<h1>'+escapeHtml(title.trim())+'</h1><p>Escreva o conteúdo deste capítulo aqui.</p>'
+ });
+
+ current=chapters.length-1;
+ saveNow();
+ render();
+ alert('Novo capítulo adicionado!');
+}
+
+function renameChapter(){
+ saveNow();
+ if(!chapters[current]){
+  alert('Selecione um capítulo.');
+  return;
+ }
+
+ const novoNome=prompt('Digite o novo nome do capítulo:',chapters[current].title);
+ if(!novoNome||!novoNome.trim())return;
+
+ chapters[current].title=novoNome.trim();
+ saveNow();
+ render();
+ alert('Nome do capítulo atualizado!');
+}
+
+function deleteChapter(){
+ saveNow();
+
+ if(chapters.length<=1){
+  alert('O livro precisa ter pelo menos um capítulo.');
+  return;
+ }
+
+ const nome=chapters[current].title;
+ const confirmar=confirm(
+  'ATENÇÃO!\n\nDeseja realmente excluir o capítulo "'+
+  nome+
+  '"?\n\nO conteúdo deste capítulo também será excluído do livro.\n\nEsta ação não poderá ser desfeita depois de salvar.'
+ );
+
+ if(!confirmar)return;
+
+ chapters.splice(current,1);
+ if(current>=chapters.length)current=chapters.length-1;
+
+ saveNow();
+ render();
+ alert('Capítulo excluído.');
+}
+
+function addLines(){
+ const content=document.getElementById('content');
+ if(!content)return;
+
+ const block=document.createElement('div');
+ block.innerHTML=
+  '<div class="linha"></div>'+
+  '<div class="linha"></div>'+
+  '<div class="linha"></div>'+
+  '<div class="linha"></div>'+
+  '<div class="linha"></div>';
+
+ content.appendChild(block);
+ queueSave();
+}
+
+function formatText(cmd){
+ document.execCommand(cmd,false,null);
+ queueSave();
+}
+
+function escapeHtml(s){
+ return s.replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function printWholeBook(){
+ saveNow();
+
+ const area=document.getElementById('printBook');
+ area.innerHTML='';
+
+ // Capa
+ if(chapters.length>0){
+  const capa=document.createElement('section');
+  capa.className='print-page print-cover';
+  capa.innerHTML=chapters[0].html;
+  area.appendChild(capa);
+ }
+
+ // Sumário automático
+ const sumario=document.createElement('section');
+ sumario.className='print-page';
+
+ const titulo=document.createElement('h1');
+ titulo.textContent='SUMÁRIO';
+ sumario.appendChild(titulo);
+
+ const lista=document.createElement('ol');
+
+ chapters.forEach((chapter,index)=>{
+  if(index===0)return;
+  const item=document.createElement('li');
+  item.textContent=chapter.title;
+  lista.appendChild(item);
+ });
+
+ sumario.appendChild(lista);
+ area.appendChild(sumario);
+
+ // Todos os capítulos restantes
+ chapters.forEach((chapter,index)=>{
+  if(index===0)return;
+
+  const pagina=document.createElement('section');
+  pagina.className='print-page';
+
+  const conteudo=document.createElement('article');
+  conteudo.className='paper';
+  conteudo.innerHTML=chapter.html;
+
+  pagina.appendChild(conteudo);
+  area.appendChild(pagina);
+ });
+
+ window.print();
+}
+
+function downloadBackup(){
+ saveNow();
+
+ const data='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+ const blob=new Blob([data],{type:'text/html;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download='aprender_a_escrever_livro_editavel.html';
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+window.addEventListener('afterprint',()=>{
+ document.getElementById('printBook').innerHTML='';
+});
+
+window.addEventListener('beforeunload',saveNow);
+
+render();
+</script>
+</body>
+</html>
