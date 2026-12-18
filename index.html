@@ -1,386 +1,410 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aprender a Escrever — Livro editável</title>
-
+<title>MUNDO EM PALAVRAS</title>
 <style>
-:root{--azul:#17365d;--azul2:#24558a;--dourado:#c69b3c;--fundo:#eef2f7;--texto:#263445}
+:root{--azul:#17365d;--azul2:#24558a;--fundo:#f3f6fa;--texto:#243247;--borda:#dce3ec;--branco:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fundo);font-family:Arial,Helvetica,sans-serif;color:var(--texto);line-height:1.65}
-header{background:var(--azul);color:white;padding:18px 22px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
-header h1{font-size:22px;margin:0}
-header p{margin:3px 0 0;color:#e4eaf2}
-.app{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;max-width:1400px;margin:18px auto;padding:0 16px}
-nav,.toolbar,.paper{background:white;border-radius:12px;box-shadow:0 2px 12px #172b4510}
-nav{padding:16px;height:max-content;position:sticky;top:105px;max-height:calc(100vh - 125px);overflow:auto}
-nav h2{font-size:16px;color:var(--azul);margin:0 0 10px}
-nav button{display:block;width:100%;text-align:left;border:0;background:#f2f5f9;color:#263445;padding:10px 12px;margin:5px 0;border-radius:7px;cursor:pointer;font-size:14px}
-nav button.active,nav button:hover{background:#e3edf8;color:var(--azul);font-weight:bold;border-left:4px solid var(--dourado)}
-nav .controle-capitulo{margin-top:15px;padding-top:12px;border-top:1px solid #ddd}
-nav .controle-capitulo button{background:#e8eef5}
-nav .controle-capitulo .excluir{background:#fce8e8;color:#a51f1f}
-main{min-width:0}
-.toolbar{padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
-.toolbar button{border:1px solid #cbd5e1;background:white;padding:9px 12px;border-radius:7px;cursor:pointer;color:#24364b}
-.toolbar button.primary{background:var(--azul);color:white;border-color:var(--azul)}
-.toolbar button:hover{filter:brightness(.96)}
-.status{font-size:12px;color:#62748a;margin-left:auto}
-.paper{padding:clamp(22px,5vw,58px);min-height:700px}
-.paper h1{color:var(--azul);font-size:30px;line-height:1.25;margin:0 0 8px}
-.paper h2{color:var(--azul);font-size:22px;margin:28px 0 10px;border-bottom:2px solid #e8edf3;padding-bottom:6px}
-.paper h3{color:#31577e;font-size:18px;margin:22px 0 8px}
-.paper p{margin:9px 0}
-.paper li{margin:6px 0}
-.paper .subtitulo{color:#63758a;font-size:17px}
-.paper .destaque{background:#f5f8fc;border-left:4px solid var(--dourado);padding:14px 17px;margin:18px 0;border-radius:5px}
-.paper .principio{border:2px solid #d8e2ee;padding:18px;border-radius:9px;margin:18px 0}
-.paper .linha{border-bottom:1px solid #9aa8b8;height:30px;margin:4px 0}
-.paper [contenteditable="true"]{outline:none}
-.paper [contenteditable="true"]:focus{background:#fffdf4;box-shadow:0 0 0 2px #e6c56e}
-.cover{min-height:570px;display:flex;flex-direction:column;justify-content:center;text-align:center}
-.cover .marca{color:var(--dourado);font-weight:bold;letter-spacing:4px}
-.cover h1{font-size:42px;margin:20px 0}
-.cover .subtitulo{font-size:20px}
-.cover .rodape{margin-top:90px;color:#718096}
-.small{font-size:13px;color:#64748b}
-
-#printBook{display:none}
-
-@media(max-width:800px){
- .app{grid-template-columns:1fr}
- nav{position:relative;top:auto;max-height:400px}
- .paper{padding:24px 18px}
- .status{width:100%;margin-left:0}
-}
-
-@page{size:A4;margin:2cm}
-
-@media print{
- body{background:white!important;color:#111!important;font-size:11pt}
- header,.app{display:none!important}
- #printBook{display:block!important;width:100%;color:#111;background:white}
- #printBook .print-page{display:block;break-before:page;page-break-before:always}
- #printBook .print-page:first-child{break-before:auto;page-break-before:auto}
- #printBook .print-cover{
-  min-height:23cm;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  text-align:center;
-  break-after:page;
-  page-break-after:always
- }
- #printBook .paper{
-  box-shadow:none;
-  border-radius:0;
-  padding:0;
-  min-height:0;
-  background:white
- }
- #printBook h1{color:#17365d;font-size:25pt}
- #printBook h2{color:#17365d;font-size:17pt;break-after:avoid}
- #printBook h3{color:#31577e;font-size:13pt;break-after:avoid}
- #printBook p,#printBook li{orphans:3;widows:3}
- #printBook .linha{border-color:#777}
- #printBook .destaque{background:#f5f8fc!important}
-}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,var(--azul),var(--azul2));color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px;letter-spacing:1px}
+header p{margin:7px 0 0;color:#e4edf8}
+main{max-width:1100px;margin:24px auto;padding:0 15px}
+.panel{background:white;border:1px solid var(--borda);border-radius:14px;padding:20px;box-shadow:0 4px 18px #19385c0b}
+.hidden{display:none!important}
+h2{margin:0 0 16px;color:var(--azul)}
+button,.btn{border:0;border-radius:8px;background:var(--azul2);color:white;padding:10px 14px;font-size:14px;cursor:pointer}
+button:hover,.btn:hover{filter:brightness(1.08)}
+button.secondary{background:#e8eef6;color:var(--azul)}
+button.light{background:white;color:var(--azul);border:1px solid var(--borda)}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select{width:100%;padding:12px;border:1px solid var(--borda);border-radius:8px;font-size:15px;margin:6px 0 13px;background:white}
+label{font-weight:600;font-size:14px}
+.login{max-width:420px;margin:45px auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.folder{border:1px solid var(--borda);border-radius:12px;padding:18px;background:#fff;text-align:left;color:var(--texto);min-height:115px}
+.folder strong{display:block;color:var(--azul);font-size:17px;margin-bottom:8px}
+.folder span{font-size:13px;color:#68778b}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.docrow{padding:14px;border:1px solid var(--borda);border-radius:10px;margin:9px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.docrow strong{display:block}
+.docrow small{color:#738095}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#f0f4f9;border:1px solid var(--borda);border-radius:10px 10px 0 0}
+.toolbar button{padding:8px 10px;min-width:36px}
+.toolbar select,.toolbar input{width:auto;margin:0;padding:7px;max-width:150px}
+#editor{min-height:420px;padding:22px;border:1px solid var(--borda);border-top:0;border-radius:0 0 10px 10px;background:white;outline:none;line-height:1.65;font-size:16px;overflow-wrap:anywhere}
+#editor:focus{border-color:#8aa9ce}
+.status{font-size:14px;margin-top:12px;min-height:20px}
+.status.ok{color:#167044}.status.err{color:#b42318}
+.muted{color:#6e7c90;font-size:14px}
+@media(max-width:600px){header h1{font-size:21px}.panel{padding:15px}.docrow{align-items:flex-start;flex-direction:column}#editor{min-height:360px;padding:15px}}
+@media print{header,.no-print,.toolbar,.status{display:none!important}body{background:white}main{max-width:none;margin:0;padding:0}.panel{border:0;box-shadow:none;padding:0}#editor{border:0;min-height:0;padding:0}}
 </style>
 </head>
-
 <body>
-
 <header>
-<h1>APRENDER A ESCREVER</h1>
-<p>Português, interpretação e construção de redação</p>
+  <h1>MUNDO EM PALAVRAS</h1>
+  <p>Um espaço particular para criar, organizar e desenvolver seus textos.</p>
 </header>
 
-<div class="app">
-<nav>
-<h2>SUMÁRIO DO LIVRO</h2>
-<div id="menu"></div>
-
-<div class="controle-capitulo">
-<p class="small"><b>GERENCIAR CAPÍTULOS</b></p>
-<button onclick="addChapter()">+ Adicionar capítulo</button>
-<button onclick="renameChapter()">Editar nome do capítulo</button>
-<button class="excluir" onclick="deleteChapter()">Excluir capítulo selecionado</button>
-<p class="small">Selecione um capítulo no sumário antes de editar o nome ou excluir.</p>
-</div>
-</nav>
-
 <main>
-<div class="toolbar">
-<button class="primary" onclick="printWholeBook()">Imprimir livro inteiro / salvar em PDF</button>
-<button onclick="addLines()">+ Linhas para escrever</button>
-<button onclick="formatText('bold')"><b>Negrito</b></button>
-<button onclick="formatText('italic')"><i>Itálico</i></button>
-<button onclick="saveNow()">Salvar agora</button>
-<button onclick="downloadBackup()">Baixar cópia do livro</button>
-<span class="status" id="status">Edição automática ativada</span>
-</div>
+  <section id="loginView" class="panel login">
+    <h2>Acesso privado</h2>
+    <p class="muted">Entre com seu e-mail e sua senha cadastrados no Firebase.</p>
+    <form id="loginForm">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit" style="width:100%">Entrar</button>
+    </form>
+    <div id="loginStatus" class="status"></div>
+  </section>
 
-<article class="paper" id="paper"></article>
+  <section id="dashboardView" class="hidden">
+    <div class="topline">
+      <div><h2>Painel principal</h2><div class="muted">Escolha uma pasta para organizar seus documentos.</div></div>
+      <button class="secondary no-print" id="logoutBtn">Sair</button>
+    </div>
+    <div class="grid" id="folderGrid"></div>
+  </section>
+
+  <section id="folderView" class="panel hidden">
+    <div class="topline">
+      <div><h2 id="folderTitle">Pasta</h2><div class="muted">Documentos desta pasta.</div></div>
+      <div class="actions no-print">
+        <button class="secondary" id="backDashboardBtn">Painel principal</button>
+        <button id="newDocBtn">+ Novo documento</button>
+      </div>
+    </div>
+    <div id="documentsList"></div>
+    <div id="folderStatus" class="status"></div>
+  </section>
+
+  <section id="editorView" class="panel hidden">
+    <div class="topline no-print">
+      <div><h2 id="editorHeading">Editor de documento</h2><div class="muted" id="editorCategory"></div></div>
+      <div class="actions">
+        <button class="secondary" id="backFolderBtn">Voltar para a pasta</button>
+        <button class="secondary" id="backHomeBtn">Painel principal</button>
+      </div>
+    </div>
+    <div class="no-print">
+      <label for="docTitle">Título do documento</label>
+      <input id="docTitle" type="text" placeholder="Digite o título">
+      <div class="toolbar" aria-label="Ferramentas de edição">
+        <select id="blockFormat" title="Estilo do parágrafo">
+          <option value="P">Parágrafo</option><option value="H1">Título 1</option>
+          <option value="H2">Título 2</option><option value="H3">Título 3</option>
+          <option value="BLOCKQUOTE">Citação</option>
+        </select>
+        <select id="fontName" title="Fonte">
+          <option value="Arial">Arial</option><option value="Georgia">Georgia</option>
+          <option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option>
+          <option value="Courier New">Courier New</option>
+        </select>
+        <select id="fontSize" title="Tamanho da fonte">
+          <option value="2">Pequeno</option><option value="3" selected>Normal</option>
+          <option value="4">Grande</option><option value="5">Muito grande</option>
+          <option value="6">Título</option><option value="7">Título maior</option>
+        </select>
+        <button type="button" data-cmd="bold" title="Negrito"><b>N</b></button>
+        <button type="button" data-cmd="italic" title="Itálico"><i>I</i></button>
+        <button type="button" data-cmd="underline" title="Sublinhado"><u>S</u></button>
+        <button type="button" data-cmd="strikeThrough" title="Tachado"><s>T</s></button>
+        <button type="button" data-cmd="justifyLeft" title="Alinhar à esquerda">☰</button>
+        <button type="button" data-cmd="justifyCenter" title="Centralizar">≡</button>
+        <button type="button" data-cmd="justifyRight" title="Alinhar à direita">☷</button>
+        <button type="button" data-cmd="justifyFull" title="Justificar">▤</button>
+        <button type="button" data-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button>
+        <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+        <button type="button" id="linkBtn" title="Inserir link">Link</button>
+        <button type="button" data-cmd="unlink" title="Remover link">Sem link</button>
+        <label class="light" style="padding:7px 9px;border-radius:8px;border:1px solid #dce3ec;background:white">Cor <input id="textColor" type="color" value="#243247" style="width:28px;padding:0;margin:0;vertical-align:middle;border:0"></label>
+        <label class="light" style="padding:7px 9px;border-radius:8px;border:1px solid #dce3ec;background:white">Marca <input id="highlightColor" type="color" value="#fff29a" style="width:28px;padding:0;margin:0;vertical-align:middle;border:0"></label>
+        <button type="button" data-cmd="undo" title="Desfazer">↶</button>
+        <button type="button" data-cmd="redo" title="Refazer">↷</button>
+        <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+      </div>
+    </div>
+    <div id="editor" contenteditable="true" spellcheck="true" aria-label="Conteúdo do documento"></div>
+    <div class="topline no-print" style="margin-top:14px">
+      <div class="actions">
+        <button id="saveBtn">Salvar no Firebase</button>
+        <button class="secondary" id="printBtn">Imprimir / salvar PDF</button>
+        <button class="secondary" id="exportBtn">Exportar HTML</button>
+      </div>
+      <span class="muted" id="saveHint">As alterações precisam ser salvas.</span>
+    </div>
+    <div id="saveStatus" class="status"></div>
+  </section>
 </main>
-</div>
 
-<div id="printBook"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, getDoc, addDoc, setDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-<script>
-const initialChapters = [
+const firebaseConfig = {
+  apiKey: "AIzaSyAhE9oHrvTtgwiqbyCb5PPB44Rdz1XAoHM",
+  authDomain: "davi-walker.firebaseapp.com",
+  projectId: "davi-walker",
+  storageBucket: "davi-walker.firebasestorage.app",
+  messagingSenderId: "482744151842",
+  appId: "1:482744151842:web:12ccd94560f428e4887f7b",
+  measurementId: "G-JJ7QLS7ND3"
+};
+const OWNER_UID = "fsFHBd8U3bRCNBzUl4uw4LAXN1j2";
 
-{title:"Capa",html:`<section class="cover"><div class="marca">LIVRO DE ESTUDOS</div><h1>APRENDER A ESCREVER</h1><p class="subtitulo">Português, interpretação e construção de redação</p><p>Um caminho para aprender a compreender, pensar, organizar ideias e escrever.</p><div class="rodape">Material de estudo e prática</div></section>`},
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-{title:"Apresentação e método",html:`<h1>Apresentação</h1><p class="subtitulo">Aprender, compreender, pensar e escrever.</p><p>Este livro foi organizado para ajudar o estudante a desenvolver a leitura, a compreensão, o vocabulário e a escrita. A proposta não é decorar redações prontas. É aprender a pensar sobre um assunto, fazer perguntas, buscar informações, organizar ideias e escrever com as próprias palavras.</p><h2>Como vamos trabalhar no livro</h2><ol><li>Escolher os conteúdos.</li><li>Escrever as explicações.</li><li>Acrescentar exemplos e exercícios.</li><li>Revisar e corrigir português, conceitos e organização.</li><li>O estudante e o responsável analisam e aprovam as alterações.</li><li>Produzir a versão final para impressão.</li></ol><div class="destaque"><b>Livro em construção:</b> este material continuará editável. Poderemos acrescentar, retirar, corrigir e reorganizar capítulos antes de produzir a versão definitiva.</div><p><b>Regra de preservação:</b> não apagar, substituir ou modificar conteúdos já aprovados sem autorização. Toda alteração importante deve ser revisada antes de entrar na versão final.</p>`},
-
-{title:"Princípios de um bom texto",html:`<h1>Princípios de um bom texto</h1><p>Uma boa redação apresenta ideias compreensíveis, relacionadas ao tema e organizadas em uma sequência que ajude o leitor a acompanhar o pensamento de quem escreve.</p><div class="principio"><h2>Coerência</h2><p>As ideias precisam fazer sentido entre si e manter relação com o assunto. O texto não deve apresentar contradições sem explicação nem mudar de tema sem motivo.</p><h2>Coesão</h2><p>As frases e os parágrafos precisam estar conectados. Palavras de ligação, pronomes e expressões ajudam a mostrar a relação entre as ideias.</p><h2>Clareza</h2><p>O leitor precisa compreender a mensagem. Para isso, devemos escolher palavras adequadas, construir frases compreensíveis e explicar as ideias sem confusão.</p><h2>Organização</h2><p>As ideias precisam seguir uma sequência lógica. Cada parte deve cumprir uma função e preparar a compreensão da parte seguinte.</p></div><div class="destaque"><b>OBSERVAÇÃO FUNDAMENTAL:</b> coerência, coesão, clareza e organização não pertencem somente à introdução. Devem estar presentes no texto inteiro: na introdução, no desenvolvimento e na conclusão.</div><h2>Outros cuidados importantes</h2><ul><li><b>Unidade temática:</b> manter o texto ligado ao tema proposto.</li><li><b>Progressão de ideias:</b> acrescentar informações e desenvolver o pensamento.</li><li><b>Argumentação:</b> apresentar razões, explicações e exemplos que sustentem uma ideia.</li><li><b>Precisão:</b> escolher palavras que expressem corretamente o que se deseja dizer.</li><li><b>Revisão:</b> reler para encontrar problemas e melhorar o texto.</li></ul>`},
-
-{title:"Português e vocabulário",html:`<h1>Português e vocabulário</h1><p>Para escrever bem, precisamos compreender as palavras e saber como elas funcionam nas frases. O vocabulário aumenta por meio da leitura, da conversa, da pesquisa e do uso das palavras em diferentes contextos.</p><h2>O que estudar</h2><ul><li>Significado das palavras e expressões.</li><li>Sinônimos: palavras de sentido semelhante.</li><li>Antônimos: palavras de sentidos opostos.</li><li>Substantivos: palavras que nomeiam seres, objetos, lugares, sentimentos e ideias.</li><li>Verbos: palavras que indicam ações, estados ou fenômenos.</li><li>Adjetivos: palavras que caracterizam os substantivos.</li><li>Pronomes, artigos, preposições e conjunções.</li><li>Concordância, pontuação e ortografia.</li></ul><h2>Aprender uma palavra</h2><p>Ao encontrar uma palavra desconhecida, procure seu significado, observe como ela foi usada no texto e crie uma frase própria.</p><h3>Exercício</h3><p>Palavra estudada: ______________________________</p><p>Significado com minhas palavras:</p><div class="linha"></div><div class="linha"></div><p>Minha frase usando essa palavra:</p><div class="linha"></div><div class="linha"></div>`},
-
-{title:"Interpretação de texto",html:`<h1>Interpretação de texto</h1><p>Interpretar é compreender o que um texto comunica. Não basta localizar palavras: é preciso observar as informações, relacionar ideias e perceber o sentido do conjunto.</p><h2>Perguntas que ajudam</h2><ul><li>Qual é o assunto principal?</li><li>O que o texto está explicando?</li><li>Quem participa ou é mencionado?</li><li>Onde e quando acontece?</li><li>Qual problema ou situação aparece?</li><li>Quais causas e consequências são apresentadas?</li><li>Que informação está escrita diretamente?</li><li>O que podemos concluir a partir das pistas do texto?</li></ul><h2>Estratégia de leitura</h2><ol><li>Leia o texto inteiro com atenção.</li><li>Identifique o tema.</li><li>Marque palavras desconhecidas.</li><li>Volte ao trecho que ajuda a responder.</li><li>Responda com suas palavras, sem fugir da informação apresentada.</li><li>Confira se a resposta realmente atende à pergunta.</li></ol>`},
-
-{title:"Planejamento: antes de escrever",html:`<h1>Planejamento: antes de escrever</h1><p>Antes de começar uma redação, é útil pensar no tema e reunir informações. O planejamento evita que o texto fique sem direção.</p><h2>INÍCIO — De onde tudo começa?</h2><ul><li>Qual é o tema?</li><li>O que eu já sei sobre ele?</li><li>Como posso explicar o assunto?</li><li>Por que esse assunto é importante?</li></ul><h2>MEIO — O que acontece?</h2><ul><li>Como o assunto funciona?</li><li>Quais são suas características?</li><li>Quais são as causas e consequências?</li><li>Quais benefícios, dificuldades ou problemas existem?</li><li>Que exemplos ajudam a explicar?</li></ul><h2>FIM — Qual é o resultado?</h2><ul><li>O que podemos concluir?</li><li>Qual é a importância do tema?</li><li>O que podemos fazer?</li><li>Como podemos melhorar ou resolver os problemas?</li><li>O que podemos esperar do futuro?</li></ul><div class="destaque"><b>Atenção:</b> essas perguntas são ferramentas para pensar. Nem todas precisam aparecer literalmente na redação. Escolha as que ajudam a desenvolver o tema.</div>`},
-
-{title:"Introdução",html:`<h1>Introdução</h1><p>A introdução é a parte inicial do texto. Ela apresenta o assunto e prepara o leitor para compreender o que será desenvolvido.</p><h2>O que uma introdução pode fazer?</h2><ul><li>Apresentar o tema.</li><li>Contextualizar o assunto, oferecendo informações necessárias para situar o leitor.</li><li>Explicar um conceito importante.</li><li>Delimitar o foco, mostrando qual parte do tema será abordada.</li><li>Apresentar uma questão ou problema, quando isso fizer sentido.</li><li>Mostrar a importância do assunto.</li><li>Indicar o caminho que o texto seguirá.</li></ul><p>Esses recursos são possibilidades, não uma lista obrigatória. A introdução deve ser adequada ao tema, ao objetivo e ao tipo de texto.</p><h2>Exemplo de planejamento</h2><p>Tema: biodiesel.</p><p>Apresentação: o biodiesel é um combustível produzido a partir de fontes renováveis, como óleos vegetais e gorduras.</p><p>Direção do texto: explicar o que é, como é produzido, onde é utilizado e sua relação com o meio ambiente.</p><h2>Exercício</h2><p>Escreva uma apresentação do tema escolhido:</p><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
-
-{title:"Desenvolvimento",html:`<h1>Desenvolvimento</h1><p>O desenvolvimento é a parte em que o assunto é explicado com mais profundidade. É nele que o estudante apresenta informações, explica relações, desenvolve argumentos e utiliza exemplos.</p><h2>O que pode aparecer no desenvolvimento?</h2><ul><li>Definições e explicações.</li><li>Características e funcionamento.</li><li>Causas e consequências.</li><li>Benefícios e dificuldades.</li><li>Problemas e possíveis soluções.</li><li>Exemplos, comparações e dados confiáveis.</li><li>Argumentos que sustentem a ideia principal.</li></ul><h2>Como construir um parágrafo</h2><ol><li>Apresente a ideia principal do parágrafo.</li><li>Explique essa ideia.</li><li>Acrescente um exemplo, informação ou justificativa quando necessário.</li><li>Conecte o parágrafo ao assunto geral.</li></ol><div class="destaque"><b>Importante:</b> cada parágrafo deve acrescentar algo ao texto. Evite repetir a mesma ideia com palavras diferentes sem desenvolver a explicação.</div><h2>Exercício</h2><p>Escolha uma ideia sobre o tema e explique com suas palavras:</p><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
-
-{title:"Conclusão",html:`<h1>Conclusão</h1><p>A conclusão encerra o texto. Ela retoma o assunto e apresenta um fechamento coerente com o que foi explicado anteriormente.</p><h2>O que uma conclusão pode fazer?</h2><ul><li>Retomar a ideia central.</li><li>Resumir os pontos mais importantes sem repetir tudo.</li><li>Responder à questão apresentada no início.</li><li>Apresentar uma reflexão final.</li><li>Indicar soluções ou ações possíveis, quando forem adequadas ao tema.</li><li>Mostrar a importância do assunto.</li></ul><p>A conclusão não deve apresentar, sem preparação, um assunto completamente novo. Ela precisa nascer das ideias desenvolvidas no texto.</p><h2>Exercício</h2><p>O que você conclui sobre o tema estudado?</p><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
-
-{title:"Parágrafos e conectivos",html:`<h1>Parágrafos e conectivos</h1><p>O parágrafo organiza um conjunto de frases que desenvolvem uma ideia ou um aspecto do assunto. A mudança de parágrafo ajuda o leitor a perceber quando uma nova etapa do raciocínio começa.</p><h2>Conectivos e relações de sentido</h2><ul><li><b>Adição:</b> além disso, também, ainda.</li><li><b>Explicação:</b> porque, pois, já que.</li><li><b>Oposição:</b> porém, entretanto, no entanto.</li><li><b>Consequência:</b> por isso, portanto, assim.</li><li><b>Exemplo:</b> por exemplo, como, entre outros.</li><li><b>Tempo:</b> antes, depois, enquanto, posteriormente.</li><li><b>Conclusão:</b> em resumo, dessa forma, portanto.</li></ul><p>O conectivo deve expressar a relação correta entre as ideias. Não basta inserir palavras de ligação: é necessário que o sentido da frase esteja adequado.</p>`},
-
-{title:"Argumentação e tipos de texto",html:`<h1>Argumentação e tipos de texto</h1><h2>Argumentação</h2><p>Argumentar é apresentar razões para defender uma ideia ou um ponto de vista. Uma boa argumentação explica por que uma afirmação deve ser considerada e pode utilizar fatos, exemplos, comparações e informações confiáveis.</p><h2>Dissertação argumentativa</h2><p>É um tipo de texto em que o autor apresenta um tema, defende um ponto de vista e desenvolve argumentos para sustentá-lo. A organização costuma incluir introdução, desenvolvimento e conclusão.</p><h2>Outros tipos de texto</h2><ul><li><b>Narração:</b> conta acontecimentos, reais ou imaginários.</li><li><b>Descrição:</b> apresenta características de pessoas, lugares, objetos ou situações.</li><li><b>Exposição:</b> explica um assunto e apresenta informações.</li><li><b>Injunção:</b> orienta o leitor a realizar algo, como em regras e instruções.</li></ul><p>Um texto pode combinar diferentes formas, dependendo de seu objetivo.</p>`},
-
-{title:"Revisão e correção",html:`<h1>Revisão e correção</h1><p>Revisar é reler o texto com atenção para verificar se ele comunica bem as ideias e se está correto. A revisão não serve apenas para encontrar erros de escrita: também ajuda a melhorar o conteúdo.</p><h2>Etapas de revisão</h2><ol><li><b>Tema:</b> o texto responde ao assunto proposto?</li><li><b>Conteúdo:</b> as informações estão corretas e suficientes?</li><li><b>Coerência:</b> as ideias fazem sentido e não se contradizem?</li><li><b>Coesão:</b> frases e parágrafos estão bem conectados?</li><li><b>Clareza:</b> o leitor consegue compreender a mensagem?</li><li><b>Organização:</b> existe uma sequência lógica?</li><li><b>Parágrafos:</b> cada parágrafo desenvolve uma ideia?</li><li><b>Vocabulário:</b> as palavras são adequadas?</li><li><b>Ortografia e gramática:</b> há erros de escrita, pontuação ou concordância?</li><li><b>Versão final:</b> depois das correções, o texto continua expressando o que o autor quis dizer?</li></ol><div class="destaque"><b>Regra de edição do livro:</b> revisar e corrigir português, conceitos e organização; apresentar as alterações para aprovação antes de considerar o conteúdo definitivo.</div>`},
-
-{title:"Biodiesel — estudo de tema",html:`<h1>Biodiesel — estudo de tema</h1><p>O biodiesel será nosso tema prático para aprender a pesquisar, compreender conceitos, organizar informações e construir uma redação.</p><h2>Perguntas para compreender o assunto</h2><ol><li>O que é biodiesel?</li><li>O que é combustível?</li><li>O que significa renovável?</li><li>O que são vegetais?</li><li>O que são gorduras?</li><li>O que é petróleo?</li><li>Quando surgiu o biodiesel?</li><li>Por que ele foi desenvolvido?</li><li>Por que precisamos de combustíveis alternativos?</li><li>Onde o biodiesel é utilizado?</li><li>Qual é a relação entre biodiesel e meio ambiente?</li></ol><h2>Palavras importantes no contexto</h2><p><b>Combustível:</b> material ou substância que pode liberar energia, geralmente por meio de uma reação de combustão.</p><p><b>Renovável:</b> que pode ser reposto pela natureza ou por processos humanos em períodos compatíveis com seu uso, desde que haja manejo adequado.</p><p><b>Vegetais:</b> seres vivos do reino das plantas, como soja, milho, girassol e outras espécies.</p><p><b>Gorduras:</b> substâncias ricas em lipídios. Óleos vegetais e gorduras animais podem ser matérias-primas para produzir biodiesel.</p><p><b>Petróleo:</b> mistura natural de hidrocarbonetos encontrada em formações geológicas e utilizada para produzir combustíveis e outros produtos.</p><h2>Contexto histórico</h2><p>Em 1900, na Exposição Universal de Paris, um motor associado a Rudolf Diesel foi demonstrado funcionando com óleo vegetal. Isso é um marco histórico do uso de óleos vegetais em motores, mas não significa que o biodiesel moderno, como combustível produzido por processos industriais específicos, já existisse naquela forma. Seu desenvolvimento ocorreu posteriormente.</p><h2>Planejamento da redação</h2><p><b>Início:</b> apresentar o biodiesel e explicar os conceitos necessários.</p><p><b>Meio:</b> explicar sua produção, suas matérias-primas, aplicações, vantagens, limites e relação com o meio ambiente.</p><p><b>Fim:</b> retomar a importância do tema e apresentar uma conclusão coerente com o que foi desenvolvido.</p><h2>Minhas anotações</h2><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div>`},
-
-{title:"Caderno de exercícios e redações",html:`<h1>Caderno de exercícios e redações</h1><p>Use esta parte para registrar suas respostas, ideias e versões de redação. Cada atividade pode ser duplicada ou complementada com novas páginas.</p><h2>Ficha de produção</h2><p><b>Data:</b> ____ / ____ / ______</p><p><b>Nome:</b> __________________________________________</p><p><b>Tema:</b> ___________________________________________</p><h2>Planejamento</h2><p>O que já sei sobre o tema?</p><div class="linha"></div><div class="linha"></div><p>O que preciso pesquisar ou compreender melhor?</p><div class="linha"></div><div class="linha"></div><p>Quais ideias quero desenvolver?</p><div class="linha"></div><div class="linha"></div><h2>Minha redação</h2><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><div class="linha"></div><h2>Autoavaliação</h2><ul><li>Apresentei o tema?</li><li>Expliquei as ideias?</li><li>Usei exemplos quando necessário?</li><li>Organizei os parágrafos?</li><li>Revisei coerência, coesão, clareza e organização no texto inteiro?</li><li>Corrigi ortografia e pontuação?</li></ul>`}
+const folders = [
+  "Livros",
+  "Revistas",
+  "Artigos",
+  "Crônicas e histórias",
+  "Redações e estudos",
+  "Ideias e projetos",
+  "Outros documentos"
 ];
 
-let chapters = loadBook();
-let current = 0;
+let currentUser = null;
+let currentCategory = "";
+let currentDocumentId = null;
+let isDirty = false;
 
-function loadBook(){
- try{
-  const x=localStorage.getItem('aprenderEscreverLivro');
-  if(x){
-   const parsed=JSON.parse(x);
-   if(Array.isArray(parsed)&&parsed.length)return parsed;
+const $ = id => document.getElementById(id);
+const loginView = $("loginView"), dashboardView = $("dashboardView");
+const folderView = $("folderView"), editorView = $("editorView");
+const editor = $("editor");
+
+function showOnly(view){
+  [loginView,dashboardView,folderView,editorView].forEach(v=>v.classList.add("hidden"));
+  view.classList.remove("hidden");
+}
+function setStatus(id,message,type=""){
+  const el=$(id); el.textContent=message; el.className="status"+(type?" "+type:"");
+}
+function markDirty(){
+  isDirty=true;
+  $("saveHint").textContent="Existem alterações ainda não salvas.";
+  setStatus("saveStatus","Você tem alterações não salvas.");
+}
+function clearDirty(){
+  isDirty=false;
+  $("saveHint").textContent="Documento salvo.";
+}
+function userCollection(){
+  return collection(db,"usuarios",currentUser.uid,"conteudos");
+}
+function folderCountLabel(n){return n===1?"1 documento":`${n} documentos`;}
+
+function renderFolders(){
+  const grid=$("folderGrid"); grid.innerHTML="";
+  folders.forEach((name,index)=>{
+    const card=document.createElement("button");
+    card.type="button"; card.className="folder";
+    card.innerHTML=`<strong>${name}</strong><span>Abra para ver e organizar os documentos.</span>`;
+    card.addEventListener("click",()=>openFolder(name));
+    grid.appendChild(card);
+  });
+}
+
+async function openFolder(category){
+  currentCategory=category;
+  $("folderTitle").textContent=category;
+  $("documentsList").innerHTML="<p class='muted'>Carregando documentos...</p>";
+  setStatus("folderStatus","");
+  showOnly(folderView);
+  await loadDocuments();
+}
+
+async function loadDocuments(){
+  try{
+    const q=query(userCollection(),orderBy("updatedAt","desc"));
+    const snap=await getDocs(q);
+    const docs=[];
+    snap.forEach(item=>{
+      const data=item.data();
+      if(data.ownerUid===currentUser.uid && data.category===currentCategory){
+        docs.push({id:item.id,...data});
+      }
+    });
+    const list=$("documentsList"); list.innerHTML="";
+    if(!docs.length){
+      list.innerHTML="<p class='muted'>Esta pasta ainda não tem documentos. Clique em “Novo documento” para começar.</p>";
+      return;
+    }
+    docs.forEach(data=>{
+      const row=document.createElement("div"); row.className="docrow";
+      const info=document.createElement("div");
+      const title=document.createElement("strong"); title.textContent=data.title||"Sem título";
+      const date=document.createElement("small");
+      date.textContent=data.updatedAt?.toDate ? "Atualizado em "+data.updatedAt.toDate().toLocaleString("pt-BR") : "Documento";
+      info.append(title,date);
+      const open=document.createElement("button"); open.textContent="Abrir editor";
+      open.addEventListener("click",()=>openEditor(data.id));
+      row.append(info,open); list.appendChild(row);
+    });
+  }catch(error){
+    console.error(error);
+    $("documentsList").innerHTML="";
+    setStatus("folderStatus","Erro ao carregar. Confira sua conexão e as regras atuais do Firestore.","err");
   }
- }catch(e){}
- return initialChapters.map(c=>({...c}));
 }
 
-function saveNow(){
- const active=document.getElementById('content');
- if(active&&chapters[current])chapters[current].html=active.innerHTML;
- try{
-  localStorage.setItem('aprenderEscreverLivro',JSON.stringify(chapters));
-  document.getElementById('status').textContent='Salvo neste navegador';
- }catch(e){
-  document.getElementById('status').textContent='Não foi possível salvar automaticamente';
- }
+function newDocument(){
+  currentDocumentId=null;
+  $("docTitle").value="";
+  editor.innerHTML="<p><br></p>";
+  $("editorHeading").textContent="Novo documento";
+  $("editorCategory").textContent=currentCategory;
+  clearDirty();
+  setStatus("saveStatus","");
+  showOnly(editorView);
+  editor.focus();
 }
 
-let saveTimer;
-
-function queueSave(){
- document.getElementById('status').textContent='Salvando...';
- clearTimeout(saveTimer);
- saveTimer=setTimeout(saveNow,350);
+async function openEditor(id){
+  try{
+    const ref=doc(db,"usuarios",currentUser.uid,"conteudos",id);
+    const snap=await getDoc(ref);
+    if(!snap.exists()){setStatus("folderStatus","Este documento não foi encontrado.","err");return;}
+    const data=snap.data();
+    if(data.ownerUid!==currentUser.uid || data.category!==currentCategory){
+      setStatus("folderStatus","Acesso não autorizado a este documento.","err");return;
+    }
+    currentDocumentId=id;
+    $("docTitle").value=data.title||"";
+    editor.innerHTML=data.content||"<p><br></p>";
+    $("editorHeading").textContent="Editar documento";
+    $("editorCategory").textContent=currentCategory;
+    clearDirty();
+    setStatus("saveStatus","");
+    showOnly(editorView);
+  }catch(error){
+    console.error(error);
+    setStatus("folderStatus","Não foi possível abrir o documento.","err");
+  }
 }
 
-function renderMenu(){
- const menu=document.getElementById('menu');
- menu.innerHTML='';
-
- chapters.forEach((c,i)=>{
-  const b=document.createElement('button');
-  b.textContent=(i+1)+'. '+c.title;
-  b.className=i===current?'active':'';
-  b.onclick=()=>{
-   saveNow();
-   current=i;
-   render();
+async function saveDocument(){
+  if(!currentUser || currentUser.uid!==OWNER_UID){
+    setStatus("saveStatus","Somente o proprietário autorizado pode salvar.","err");return;
+  }
+  const title=$("docTitle").value.trim();
+  if(!title){setStatus("saveStatus","Digite um título antes de salvar.","err");$("docTitle").focus();return;}
+  const content=editor.innerHTML;
+  const data={
+    title,
+    category:currentCategory,
+    content,
+    ownerUid:currentUser.uid,
+    updatedAt:serverTimestamp()
   };
-  menu.appendChild(b);
- });
+  $("saveBtn").disabled=true;
+  setStatus("saveStatus","Salvando...");
+  try{
+    if(currentDocumentId){
+      const ref=doc(db,"usuarios",currentUser.uid,"conteudos",currentDocumentId);
+      const old=await getDoc(ref);
+      if(!old.exists() || old.data().ownerUid!==currentUser.uid){
+        throw new Error("Documento não encontrado ou sem autorização.");
+      }
+      await setDoc(ref,data,{merge:true});
+    }else{
+      data.createdAt=serverTimestamp();
+      const created=await addDoc(userCollection(),data);
+      currentDocumentId=created.id;
+    }
+    clearDirty();
+    $("editorHeading").textContent="Editar documento";
+    setStatus("saveStatus","Salvo com sucesso!","ok");
+  }catch(error){
+    console.error(error);
+    setStatus("saveStatus","Não foi possível salvar. Confira as regras do Firestore e tente novamente.","err");
+  }finally{
+    $("saveBtn").disabled=false;
+  }
 }
 
-function render(){
- renderMenu();
- const p=document.getElementById('paper');
- p.innerHTML='<div id="content" contenteditable="true" spellcheck="true"></div>';
- document.getElementById('content').innerHTML=chapters[current].html;
- document.getElementById('content').addEventListener('input',queueSave);
- document.getElementById('status').textContent='Edite o texto diretamente na página';
+function runCommand(command,value=null){
+  editor.focus();
+  document.execCommand(command,false,value);
+  markDirty();
 }
+document.querySelectorAll("[data-cmd]").forEach(btn=>{
+  btn.addEventListener("click",()=>runCommand(btn.dataset.cmd));
+});
+$("blockFormat").addEventListener("change",e=>runCommand("formatBlock",e.target.value));
+$("fontName").addEventListener("change",e=>runCommand("fontName",e.target.value));
+$("fontSize").addEventListener("change",e=>runCommand("fontSize",e.target.value));
+$("textColor").addEventListener("input",e=>runCommand("foreColor",e.target.value));
+$("highlightColor").addEventListener("input",e=>runCommand("hiliteColor",e.target.value));
+$("linkBtn").addEventListener("click",()=>{
+  const url=prompt("Digite o endereço do link (incluindo https://):");
+  if(url){runCommand("createLink",url);}
+});
+editor.addEventListener("input",markDirty);
+$("docTitle").addEventListener("input",markDirty);
+$("saveBtn").addEventListener("click",saveDocument);
+$("printBtn").addEventListener("click",()=>window.print());
 
-function addChapter(){
- saveNow();
- const title=prompt('Digite o nome do novo capítulo:');
- if(!title||!title.trim())return;
-
- chapters.push({
-  title:title.trim(),
-  html:'<h1>'+escapeHtml(title.trim())+'</h1><p>Escreva o conteúdo deste capítulo aqui.</p>'
- });
-
- current=chapters.length-1;
- saveNow();
- render();
- alert('Novo capítulo adicionado!');
-}
-
-function renameChapter(){
- saveNow();
- if(!chapters[current]){
-  alert('Selecione um capítulo.');
-  return;
- }
-
- const novoNome=prompt('Digite o novo nome do capítulo:',chapters[current].title);
- if(!novoNome||!novoNome.trim())return;
-
- chapters[current].title=novoNome.trim();
- saveNow();
- render();
- alert('Nome do capítulo atualizado!');
-}
-
-function deleteChapter(){
- saveNow();
-
- if(chapters.length<=1){
-  alert('O livro precisa ter pelo menos um capítulo.');
-  return;
- }
-
- const nome=chapters[current].title;
- const confirmar=confirm(
-  'ATENÇÃO!\n\nDeseja realmente excluir o capítulo "'+
-  nome+
-  '"?\n\nO conteúdo deste capítulo também será excluído do livro.\n\nEsta ação não poderá ser desfeita depois de salvar.'
- );
-
- if(!confirmar)return;
-
- chapters.splice(current,1);
- if(current>=chapters.length)current=chapters.length-1;
-
- saveNow();
- render();
- alert('Capítulo excluído.');
-}
-
-function addLines(){
- const content=document.getElementById('content');
- if(!content)return;
-
- const block=document.createElement('div');
- block.innerHTML=
-  '<div class="linha"></div>'+
-  '<div class="linha"></div>'+
-  '<div class="linha"></div>'+
-  '<div class="linha"></div>'+
-  '<div class="linha"></div>';
-
- content.appendChild(block);
- queueSave();
-}
-
-function formatText(cmd){
- document.execCommand(cmd,false,null);
- queueSave();
-}
-
-function escapeHtml(s){
- return s.replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
-}
-
-function printWholeBook(){
- saveNow();
-
- const area=document.getElementById('printBook');
- area.innerHTML='';
-
- // Capa
- if(chapters.length>0){
-  const capa=document.createElement('section');
-  capa.className='print-page print-cover';
-  capa.innerHTML=chapters[0].html;
-  area.appendChild(capa);
- }
-
- // Sumário automático
- const sumario=document.createElement('section');
- sumario.className='print-page';
-
- const titulo=document.createElement('h1');
- titulo.textContent='SUMÁRIO';
- sumario.appendChild(titulo);
-
- const lista=document.createElement('ol');
-
- chapters.forEach((chapter,index)=>{
-  if(index===0)return;
-  const item=document.createElement('li');
-  item.textContent=chapter.title;
-  lista.appendChild(item);
- });
-
- sumario.appendChild(lista);
- area.appendChild(sumario);
-
- // Todos os capítulos restantes
- chapters.forEach((chapter,index)=>{
-  if(index===0)return;
-
-  const pagina=document.createElement('section');
-  pagina.className='print-page';
-
-  const conteudo=document.createElement('article');
-  conteudo.className='paper';
-  conteudo.innerHTML=chapter.html;
-
-  pagina.appendChild(conteudo);
-  area.appendChild(pagina);
- });
-
- window.print();
-}
-
-function downloadBackup(){
- saveNow();
-
- const data='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
- const blob=new Blob([data],{type:'text/html;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
-
- a.href=url;
- a.download='aprender_a_escrever_livro_editavel.html';
- a.click();
-
- setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-window.addEventListener('afterprint',()=>{
- document.getElementById('printBook').innerHTML='';
+$("exportBtn").addEventListener("click",()=>{
+  const title=$("docTitle").value.trim()||"Documento";
+  const safeTitle=title.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const output=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title><style>body{font-family:Arial,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;line-height:1.7;color:#243247}h1,h2,h3{color:#17365d}</style></head><body><h1>${safeTitle}</h1>${editor.innerHTML}</body></html>`;
+  const blob=new Blob([output],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=(title.replace(/[^a-z0-9-_ ]/gi,"").trim()||"documento")+".html";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 });
 
-window.addEventListener('beforeunload',saveNow);
+$("newDocBtn").addEventListener("click",newDocument);
+$("backDashboardBtn").addEventListener("click",()=>showOnly(dashboardView));
+$("backFolderBtn").addEventListener("click",async()=>{
+  if(isDirty && !confirm("Existem alterações não salvas. Deseja voltar sem salvar?"))return;
+  await openFolder(currentCategory);
+});
+$("backHomeBtn").addEventListener("click",()=>{
+  if(isDirty && !confirm("Existem alterações não salvas. Deseja voltar sem salvar?"))return;
+  showOnly(dashboardView);
+});
+$("logoutBtn").addEventListener("click",async()=>{await signOut(auth);});
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  setStatus("loginStatus","Verificando acesso...");
+  try{
+    await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  }catch(error){
+    console.error(error);
+    setStatus("loginStatus","Não foi possível entrar. Confira e-mail e senha.","err");
+  }
+});
+window.addEventListener("beforeunload",e=>{
+  if(isDirty){e.preventDefault();e.returnValue="";}
+});
 
-render();
+onAuthStateChanged(auth,user=>{
+  if(!user){
+    currentUser=null;
+    showOnly(loginView);
+    return;
+  }
+  if(user.uid!==OWNER_UID){
+    signOut(auth);
+    setStatus("loginStatus","Este acesso não está autorizado.","err");
+    return;
+  }
+  currentUser=user;
+  renderFolders();
+  showOnly(dashboardView);
+});
 </script>
 </body>
 </html>
