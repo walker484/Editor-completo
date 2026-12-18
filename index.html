@@ -37,6 +37,10 @@ label{font-weight:600;font-size:14px}
 .toolbar select,.toolbar input{width:auto;margin:0;padding:7px;max-width:150px}
 #editor{min-height:420px;padding:22px;border:1px solid var(--borda);border-top:0;border-radius:0 0 10px 10px;background:white;outline:none;line-height:1.65;font-size:16px;overflow-wrap:anywhere}
 #editor:focus{border-color:#8aa9ce}
+#editor[contenteditable="false"]{cursor:text;background:#fff}
+.modebar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.modebar button{min-width:125px}
+.mode-indicator{font-size:13px;color:#64748b;align-self:center}
 .status{font-size:14px;margin-top:12px;min-height:20px}
 .status.ok{color:#167044}.status.err{color:#b42318}
 .muted{color:#6e7c90;font-size:14px}
@@ -92,10 +96,17 @@ label{font-weight:600;font-size:14px}
         <button class="secondary" id="backHomeBtn">Painel principal</button>
       </div>
     </div>
+
+    <div class="modebar no-print">
+      <button type="button" class="secondary" id="readModeBtn">Ler texto</button>
+      <button type="button" id="editModeBtn">Editar conteúdo</button>
+      <span class="mode-indicator" id="modeIndicator">Modo de leitura: conteúdo protegido contra alterações.</span>
+    </div>
+
     <div class="no-print">
       <label for="docTitle">Título do documento</label>
       <input id="docTitle" type="text" placeholder="Digite o título">
-      <div class="toolbar" aria-label="Ferramentas de edição">
+      <div class="toolbar" id="editingToolbar" aria-label="Ferramentas de edição">
         <select id="blockFormat" title="Estilo do parágrafo">
           <option value="P">Parágrafo</option><option value="H1">Título 1</option>
           <option value="H2">Título 2</option><option value="H3">Título 3</option>
@@ -130,10 +141,10 @@ label{font-weight:600;font-size:14px}
         <button type="button" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
       </div>
     </div>
-    <div id="editor" contenteditable="true" spellcheck="true" aria-label="Conteúdo do documento"></div>
+    <div id="editor" contenteditable="false" spellcheck="true" aria-label="Conteúdo do documento"></div>
     <div class="topline no-print" style="margin-top:14px">
       <div class="actions">
-        <button id="saveBtn">Salvar no Firebase</button>
+        <button id="saveBtn" disabled>Salvar no Firebase</button>
         <button class="secondary" id="printBtn">Imprimir / salvar PDF</button>
         <button class="secondary" id="exportBtn">Exportar HTML</button>
       </div>
@@ -158,6 +169,7 @@ const firebaseConfig = {
   measurementId: "G-JJ7QLS7ND3"
 };
 const OWNER_UID = "fsFHBd8U3bRCNBzUl4uw4LAXN1j2";
+const EDIT_PASSWORD = "100";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -177,6 +189,7 @@ let currentUser = null;
 let currentCategory = "";
 let currentDocumentId = null;
 let isDirty = false;
+let isEditing = false;
 
 const $ = id => document.getElementById(id);
 const loginView = $("loginView"), dashboardView = $("dashboardView");
@@ -191,6 +204,7 @@ function setStatus(id,message,type=""){
   const el=$(id); el.textContent=message; el.className="status"+(type?" "+type:"");
 }
 function markDirty(){
+  if(!isEditing)return;
   isDirty=true;
   $("saveHint").textContent="Existem alterações ainda não salvas.";
   setStatus("saveStatus","Você tem alterações não salvas.");
@@ -198,6 +212,29 @@ function markDirty(){
 function clearDirty(){
   isDirty=false;
   $("saveHint").textContent="Documento salvo.";
+}
+function setEditorMode(editing){
+  isEditing=editing;
+  editor.contentEditable=editing?"true":"false";
+  $("docTitle").disabled=!editing;
+  $("editingToolbar").classList.toggle("hidden",!editing);
+  $("saveBtn").disabled=!editing;
+  $("modeIndicator").textContent=editing
+    ?"Modo de edição: alterações liberadas. Lembre-se de salvar."
+    :"Modo de leitura: conteúdo protegido contra alterações.";
+  $("readModeBtn").disabled=!editing;
+  $("editModeBtn").disabled=editing;
+}
+function requestEditMode(){
+  if(isEditing)return;
+  const entered=prompt("Digite a senha para editar o conteúdo:");
+  if(entered===null)return;
+  if(entered!==EDIT_PASSWORD){
+    alert("Senha incorreta. O conteúdo continua protegido.");
+    return;
+  }
+  setEditorMode(true);
+  setStatus("saveStatus","Edição liberada. Faça suas alterações e clique em Salvar.");
 }
 function userCollection(){
   return collection(db,"usuarios",currentUser.uid,"conteudos");
@@ -266,8 +303,8 @@ function newDocument(){
   $("editorCategory").textContent=currentCategory;
   clearDirty();
   setStatus("saveStatus","");
+  setEditorMode(false);
   showOnly(editorView);
-  editor.focus();
 }
 
 async function openEditor(id){
@@ -282,10 +319,11 @@ async function openEditor(id){
     currentDocumentId=id;
     $("docTitle").value=data.title||"";
     editor.innerHTML=data.content||"<p><br></p>";
-    $("editorHeading").textContent="Editar documento";
+    $("editorHeading").textContent="Visualizar documento";
     $("editorCategory").textContent=currentCategory;
     clearDirty();
     setStatus("saveStatus","");
+    setEditorMode(false);
     showOnly(editorView);
   }catch(error){
     console.error(error);
@@ -294,6 +332,9 @@ async function openEditor(id){
 }
 
 async function saveDocument(){
+  if(!isEditing){
+    setStatus("saveStatus","Para salvar alterações, primeiro clique em Editar conteúdo e digite a senha.","err");return;
+  }
   if(!currentUser || currentUser.uid!==OWNER_UID){
     setStatus("saveStatus","Somente o proprietário autorizado pode salvar.","err");return;
   }
@@ -329,11 +370,12 @@ async function saveDocument(){
     console.error(error);
     setStatus("saveStatus","Não foi possível salvar. Confira as regras do Firestore e tente novamente.","err");
   }finally{
-    $("saveBtn").disabled=false;
+    $("saveBtn").disabled=!isEditing;
   }
 }
 
 function runCommand(command,value=null){
+  if(!isEditing)return;
   editor.focus();
   document.execCommand(command,false,value);
   markDirty();
@@ -347,11 +389,28 @@ $("fontSize").addEventListener("change",e=>runCommand("fontSize",e.target.value)
 $("textColor").addEventListener("input",e=>runCommand("foreColor",e.target.value));
 $("highlightColor").addEventListener("input",e=>runCommand("hiliteColor",e.target.value));
 $("linkBtn").addEventListener("click",()=>{
+  if(!isEditing)return;
   const url=prompt("Digite o endereço do link (incluindo https://):");
   if(url){runCommand("createLink",url);}
 });
+editor.addEventListener("beforeinput",e=>{
+  if(!isEditing)e.preventDefault();
+});
+editor.addEventListener("keydown",e=>{
+  if(!isEditing && (e.key==="Backspace" || e.key==="Delete" || (e.ctrlKey||e.metaKey) && ["x","v"].includes(e.key.toLowerCase()))){
+    e.preventDefault();
+  }
+});
 editor.addEventListener("input",markDirty);
 $("docTitle").addEventListener("input",markDirty);
+$("readModeBtn").addEventListener("click",()=>{
+  if(isDirty && !confirm("Existem alterações não salvas. Deseja bloquear a edição mesmo assim? As alterações continuarão nesta tela, mas não serão gravadas até você salvar."))return;
+  setEditorMode(false);
+  if(isDirty){
+    setStatus("saveStatus","Modo de leitura ativado. Atenção: ainda existem alterações não salvas. Para gravá-las, clique em Editar conteúdo e depois em Salvar.","err");
+  }
+});
+$("editModeBtn").addEventListener("click",requestEditMode);
 $("saveBtn").addEventListener("click",saveDocument);
 $("printBtn").addEventListener("click",()=>window.print());
 
